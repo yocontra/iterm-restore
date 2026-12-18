@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check dependencies and shell syntax
+        run: |
+          zsh -n lib.zsh
+          bash -n install.sh
+          command -v sqlite3
+          command -v jq
+      - name: Run test suite
+        run: zsh tests/test.zsh
