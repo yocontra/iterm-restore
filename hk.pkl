@@ -1,0 +1,19 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+// typos runs check-only: it reports misspellings and never rewrites files.
+local typos = (Builtins.typos) {
+  fix = null
+  check_diff = null
+  check = "typos --force-exclude {{ files }}"
+}
+
+hooks {
+  ["pre-commit"] {
+    stash = "none"
+    steps { ["typos"] = typos }
+  }
+  ["check"] {
+    steps { ["typos"] = typos }
+  }
+}
