@@ -1,0 +1,4 @@
+# Tool versions for local work and the git hooks.
+[tools]
+hk = "2.18.0"
+typos = "1.53.0"
