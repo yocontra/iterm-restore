@@ -65,6 +65,11 @@ Verify these settings so iTerm2 restores your layout and working directories aft
 - `ITR_DISABLE=1` — disable `iterm-restore` for a shell session.
 - `ITR_DEBUG=1` — append debug logs to `~/.config/iterm-restore/log`.
 
+## Development
+
+Run the tests with `zsh tests/test.zsh`. To check spelling before each commit, run
+`mise install && hk install --mise` once per clone.
+
 ## License
 
 MIT
