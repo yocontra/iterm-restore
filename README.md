@@ -23,7 +23,7 @@ iTerm2 restores your windows, tabs, split panes, working directories, and scroll
 1. **Server generation detection:** `iterm-restore` reads the mtime of iTerm2's daemon socket (`iterm2-daemon-*.socket`). Cmd-Q or an iTerm2 crash leaves the server daemon running, so the token stays the same and panes do not double-launch. A reboot replaces the server socket, so saved records from the previous boot trigger recovery.
 2. **Process-bound live watcher:** A zsh `preexec` hook detects interactive agent launches (ignoring non-interactive subcommands, print flags, and pipelines), waits for the child PID, and tracks session updates including `/new`, `/resume`, and `/clear`. When you exit the agent and return to a prompt, `precmd` stops the watcher and removes the pane record.
 3. **Multi-pane isolation:** Two panes running the same agent in the same repository never claim the same session ID. For `agy`, `iterm-restore` inspects each PID's open log file directly.
-4. **Repeat reboots:** When `_itr_maybe_resume` relaunches an agent at shell startup, it calls `p10k finalize` (for Powerlevel10k instant prompt users), re-records the session under the new server generation, and starts the live watcher again so future reboots also resume.
+4. **Repeat reboots:** When `_itr_maybe_resume` relaunches an agent at shell startup, it calls `p10k clear-instant-prompt` (for Powerlevel10k instant prompt users, so the agent gets the real terminal), re-records the session under the new server generation, and starts the live watcher again so future reboots also resume.
 
 ## Requirements
 

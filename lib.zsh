@@ -825,7 +825,7 @@ _itr_maybe_resume() {
     cd -- "$cwd" || true
     printf '\033]1337;CurrentDir=%s\007' "$PWD"
   elif [[ -n $cwd ]]; then
-    (( ! ${+functions[p10k]} )) || p10k finalize
+    (( ! ${+functions[p10k]} )) || p10k clear-instant-prompt
     print -r -- ""
     print -r -- "  ⚠ iterm-restore: $cwd no longer exists; not resuming $agent"
     print -r -- ""
@@ -836,7 +836,7 @@ _itr_maybe_resume() {
   # subsequent reboot resumes again.
   _itr_start_watcher "$agent" "$PWD" "$base" "$sid" "${EPOCHSECONDS:-0}"
 
-  (( ! ${+functions[p10k]} )) || p10k finalize
+  (( ! ${+functions[p10k]} )) || p10k clear-instant-prompt
   _itr_log "resume: $cmd"
   print -r -- ""
   print -r -- "  ↻ resuming ${agent} session ${sid}"
