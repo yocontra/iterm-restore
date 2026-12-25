@@ -16,6 +16,9 @@
 #   itr-doctor        verify .zshrc order, iTerm2 settings, and dependencies
 # ============================================================================
 
+# .zshrc always calls this. Outside iTerm2 the returns below skip the real one.
+_itr_maybe_resume() { : }
+
 [[ -o interactive ]] || return 0
 [[ -z ${ITR_DISABLE-} ]] || return 0
 # Only in iTerm2 panes that belong to the session-restoration machinery.
@@ -837,6 +840,8 @@ _itr_maybe_resume() {
   _itr_start_watcher "$agent" "$PWD" "$base" "$sid" "${EPOCHSECONDS:-0}"
 
   (( ! ${+functions[p10k]} )) || p10k clear-instant-prompt
+  # Optional user hook, e.g. to load secrets that .zshrc defers.
+  (( ! ${+functions[itr_before_resume]} )) || itr_before_resume
   _itr_log "resume: $cmd"
   print -r -- ""
   print -r -- "  ↻ resuming ${agent} session ${sid}"
