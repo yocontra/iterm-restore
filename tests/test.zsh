@@ -175,14 +175,13 @@ test_resume opencode "opencode --auto"                                          
 test_resume kiro-cli "kiro-cli chat"                                             "sess_kiro_1"                          "chat --resume-id sess_kiro_1"
 print -r -- "PASS: simulated reboot resume and 2nd-reboot re-recording"
 
-# 5. Fallback skips live record and claims dead record atomically
-ITERM_SESSION_ID="w1t1p1:LIVE-PANE"
-_itr_write_record "codex" "live-sid" "$PROJ_B" "codex --yolo" "99998" "LIVE-PANE" "/dev/ttys098" "$tok"
-_itr_write_record "claude" "dead-sid" "$PROJ_B" "claude" "99997" "DEAD-PANE" "/dev/ttys097" "1"
+# 5. A new pane never takes the record of another pane in the same directory
 ITERM_SESSION_ID="w1t1p1:NEW-GUID"
-( cd "$PROJ_B" && _itr_maybe_resume >/dev/null ) || fail "fallback failed"
-[[ -r "$ITR_PANES/NEW-GUID" && ! -e "$ITR_PANES/DEAD-PANE" && -r "$ITR_PANES/LIVE-PANE" ]] || fail "fallback state wrong"
-print -r -- "PASS: fallback skips live record and claims dead record"
+_itr_write_record "claude" "dead-sid" "$PROJ_B" "claude" "99997" "DEAD-PANE" "/dev/ttys097" "1"
+: > "$MOCK_LOG"
+if ( cd "$PROJ_B" && _itr_maybe_resume >/dev/null ); then fail "new pane resumed another pane"; fi
+[[ ! -s "$MOCK_LOG" && ! -e "$ITR_PANES/NEW-GUID" && -r "$ITR_PANES/DEAD-PANE" ]] || fail "new pane state wrong"
+print -r -- "PASS: new pane in the same directory does not resume"
 
 # 6. Short-lived command watcher cleanup
 ITERM_SESSION_ID="w1t1p1:SHORT-CMD"

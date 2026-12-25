@@ -784,10 +784,12 @@ _itr_build_resume_cmd() {
 
 _itr_maybe_resume() {
   local guid=$(_itr_guid) tok=$(_itr_server_token)
-  local rec="$ITR_PANES/$guid" claim="$ITR_PANES/.claiming.$guid.$$" f claimed=""
+  local rec="$ITR_PANES/$guid" claim="$ITR_PANES/.claiming.$guid.$$" claimed=""
 
   _itr_prune
 
+  # Match only this pane's own GUID, which iTerm2 keeps when it restores a pane.
+  # Never match by directory: a new terminal would take a closed pane's session.
   if [[ -r $rec ]]; then
     _itr_load_rec "$rec"
     if [[ ${ITR_REC[server]-} == "$tok" ]]; then
@@ -797,20 +799,6 @@ _itr_maybe_resume() {
     if command mv -f -- "$rec" "$claim" 2>/dev/null && [[ -f $claim ]]; then
       claimed=$claim
     fi
-  else
-    # Fallback when iTerm2 assigns a new session GUID: atomically claim a
-    # dead-server record for this working directory.
-    for f in "$ITR_PANES"/*(N.); do
-      [[ ${f:t} == *.used || ${f:t} == .* ]] && continue
-      _itr_load_rec "$f"
-      [[ ${ITR_REC[server]-} != "$tok" ]] || continue
-      [[ ${ITR_REC[cwd]-} == "$PWD" ]] || continue
-      [[ -n ${ITR_REC[sid]-} ]] || continue
-      if command mv -n -- "$f" "$claim" 2>/dev/null && [[ -f $claim && ! -e $f ]]; then
-        claimed=$claim
-        break
-      fi
-    done
   fi
   [[ -n $claimed ]] || return 1
 
